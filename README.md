@@ -1,19 +1,20 @@
-# TÍTULO DO PROJETO
+# ControlCar — Gestão Inteligente de Veículos
 
-`PPC-CC: PUC Poços de Caldas - Ciência da Computação`
-`Disciplina: NOME DA DISCIPLINA`
-`2021 - Semestre 1`
+`PPC-CC: PUC Minas - Campus Poços de Caldas - Ciência da Computação`
+`Disciplina: Engenharia de Software I`
+`Semestre: 2026/2`
+
+O ControlCar será uma plataforma web responsiva que permitirá aos proprietários de veículos particulares registrar despesas, abastecimentos e manutenções preventivas para acompanhar o custo de utilização de cada veículo. A plataforma reunirá essas informações em um painel com um índice de manutenção veicular calculado a partir do histórico de manutenção, da quilometragem e das revisões pendentes.
 
 ## Integrantes
 
-- Jeff Bezos
-- Bill Gates
-- Larry Ellison
-- Mark Zuckerberg
+- Enrico Machado
+- João Caramori
+- Murilo Samogin
 
 ## Professor
 
-- Mestre Yoda
+- Luiz Gomes
 
 # Documentação
 
@@ -32,6 +33,16 @@
 <li><a href="docs/12-Apresentação do Projeto.md"> Apresentação do Projeto</a></li>
 <li><a href="docs/13-Referências.md"> Referências</a></li>
 </ol>
+
+## Etapa 1 — Descoberta
+
+- [Visão do Produto](docs/01_descoberta/01_visao_do_produto.md)
+- [Personas](docs/01_descoberta/02_personas.md)
+- [Product Backlog inicial](docs/01_descoberta/03_product_backlog.md)
+
+## Etapa 2 — Refinamento
+
+- [Product Backlog refinado](docs/02_refinamento/01_product_backlog_refinado.md)
 
 # Código
 
