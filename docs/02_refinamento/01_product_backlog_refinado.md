@@ -52,9 +52,9 @@ A prioridade refere-se à história. As estimativas são propostas preliminares 
 | HU-016 | FN-04 | Como um motorista de aplicativo, eu quero corrigir ou excluir um abastecimento incorreto, para que meus gastos e indicadores voltem a refletir os registros válidos. | 🟠 ALTA | 5 | ⬜ Não iniciado |
 | HU-017 | FN-04 | Como um motorista de aplicativo, eu quero confirmar os abastecimentos entre dois tanques cheios consecutivos e consultar o consumo médio, para que eu possa comparar quantos quilômetros percorri por litro em cada intervalo válido. | 🟠 ALTA | 5 | ⬜ Não iniciado |
 | HU-018 | FN-04 | Como um motorista de aplicativo, eu quero calcular o gasto total registrado por quilômetro no mesmo intervalo das leituras, para que eu possa estimar quanto custou rodar com meu carro. | 🟠 ALTA | 5 | ⬜ Não iniciado |
-| HU-019 | FN-05 | Como uma proprietária que acompanha as revisões, eu quero registrar o serviço realizado, sua quilometragem e o eventual pagamento, vinculando a preventiva atendida, para que eu possa comprovar o gasto e reconhecer a pendência resolvida. | 🔴 CRÍTICA | 5 | ⬜ Não iniciado |
-| HU-020 | FN-05 | Como uma proprietária de dois carros, eu quero consultar os serviços realizados no veículo selecionado, para que eu possa verificar em qual carro a última revisão ocorreu. | 🔴 CRÍTICA | 2 | ⬜ Não iniciado |
-| HU-021 | FN-05 | Como uma proprietária que confere notas da oficina, eu quero corrigir ou excluir um serviço lançado por engano, para que o gasto e a situação da preventiva vinculada correspondam ao que foi realizado. | 🟠 ALTA | 8 | ⬜ Não iniciado |
+| HU-019 | FN-05 | Como uma proprietária que acompanha as revisões, eu quero registrar um serviço realizado e consultar o histórico de serviços do carro selecionado, para que eu possa conferir o que foi feito, quanto paguei e qual preventiva foi atendida. | 🔴 CRÍTICA | 5 | ⬜ Não iniciado |
+| HU-020 | FN-05 | Como uma proprietária que confere notas da oficina, eu quero editar um serviço realizado, para que o histórico, o valor pago e a situação da preventiva vinculada reflitam a correção. | 🟠 ALTA | 5 | ⬜ Não iniciado |
+| HU-021 | FN-05 | Como uma proprietária de veículo, eu quero excluir um serviço lançado por engano, para que seu valor deixe de compor os gastos e a preventiva vinculada seja reavaliada. | 🟠 ALTA | 5 | ⬜ Não iniciado |
 | HU-022 | FN-05 | Como uma proprietária de veículo, eu quero programar uma preventiva por data, quilometragem ou ambos, para que eu possa planejar quando providenciar o próximo serviço. | 🔴 CRÍTICA | 3 | ⬜ Não iniciado |
 | HU-023 | FN-05 | Como uma proprietária de dois carros, eu quero identificar a situação de cada preventiva pelos prazos e leituras do carro selecionado, para que eu possa priorizar os serviços próximos ou atrasados. | 🔴 CRÍTICA | 5 | ⬜ Não iniciado |
 | HU-024 | FN-06 | Como uma proprietária que planeja o orçamento familiar, eu quero ver no painel o total gasto com meu carro no período escolhido, para que eu possa conferir o impacto do veículo no orçamento do mês. | 🔴 CRÍTICA | 3 | ⬜ Não iniciado |
@@ -66,26 +66,1257 @@ A prioridade refere-se à história. As estimativas são propostas preliminares 
 
 ## 2.3. ESPECIFICAÇÃO DETALHADA DAS HISTÓRIAS DE USUÁRIO
 
-<!-- Estrutura do template reservada para preenchimento posterior. -->
+As dependências indicam de onde vêm as capacidades e os dados em uso. Consultas podem ser desenvolvidas com registros de teste antes da entrega dos respectivos cadastros. A autenticação e a verificação do titular aplicam-se a todas as operações protegidas. As estimativas abaixo são preliminares e aguardam Planning Poker coletivo.
 
-### FN-__: [Nome da funcionalidade]
+### FN-01 — Cadastro e autenticação de usuários
 
-**Valor de Negócio:**
+**Valor de Negócio:** Marina, Rafael e Helena mantêm informações financeiras e veiculares pessoais. O acesso por conta permite que cada titular consulte seu próprio histórico, recupere o acesso e encerre a sessão quando terminar.
 
-#### HU-___:
+#### HU-001 — Cadastrar conta
 
-**Descrição (Padrão Connextra):**
+**Descrição (Padrão Connextra):** Como uma visitante que possui um veículo, eu quero criar minha conta com e-mail e senha, para que eu possa manter um histórico de gastos e revisões sob meu acesso.
 
-**Dependências:**
+**Dependências:** Nenhuma.
 
-**Estimativa (Planning Poker):**
+**Estimativa (Planning Poker):** 3 pontos
 
-**Prioridade:**
+**Prioridade:** 🔴 CRÍTICA
+
+**Escopo da história.** Criar uma conta com identificador único. Conferir entradas inválidas e tentativa de reutilizar e-mail já cadastrado.
 
 **Critérios de Aceitação (Formato BDD - Gherkin):**
 
----
+```gherkin
+# language: pt
+Funcionalidade: HU-001 — Cadastrar conta
+
+  Cenário: HU-001.1 — Criar uma conta
+    Dado que o e-mail de Marina ainda não possui conta
+    Quando Marina informa esse e-mail e a senha de oito caracteres «abcdefgh» com confirmação idêntica
+    Então uma única conta é criada e Marina pode autenticar-se com as credenciais informadas
+
+  Esquema do Cenário: HU-001.2 — Validar os dados de cadastro
+    Dado que o formulário corresponde a um e-mail ainda livre
+    Quando a visitante envia o cadastro com <entrada>
+    Então a conta não é criada e o campo <campo> é identificado para correção
+
+    Exemplos:
+      | entrada | campo |
+      | e-mail ausente | e-mail |
+      | senha ausente | senha |
+      | senha de sete caracteres | senha |
+      | confirmação ausente | confirmação de senha |
+      | confirmação diferente da senha | confirmação de senha |
+
+  Cenário: HU-001.3 — Evitar conta duplicada
+    Dado que Marina já possui conta com seu e-mail
+    Quando outra visitante tenta cadastrar o mesmo e-mail
+    Então nenhuma segunda conta é criada e as credenciais originais continuam válidas
+```
+
+#### HU-002 — Autenticar usuário
+
+**Descrição (Padrão Connextra):** Como um titular de conta, eu quero entrar com minhas credenciais, para que eu possa consultar exclusivamente meus veículos e registros.
+
+**Dependências:** Depende de: HU-001.
+
+**Estimativa (Planning Poker):** 3 pontos
+
+**Prioridade:** 🔴 CRÍTICA
+
+**Escopo da história.** Verificar credenciais válidas e inválidas, acesso por teclado e acesso apenas à conta autenticada.
+
+**Critérios de Aceitação (Formato BDD - Gherkin):**
+
+```gherkin
+# language: pt
+Funcionalidade: HU-002 — Autenticar usuário
+
+  Cenário: HU-002.1 — Entrar com a conta do titular
+    Dado que Rafael possui conta e um veículo A
+    Quando informa pelo teclado o e-mail e a senha válidos
+    Então a sessão é aberta e Rafael pode consultar A
+
+  Esquema do Cenário: HU-002.2 — Recusar credenciais inválidas
+    Dado que existe uma conta com e-mail e senha conhecidos
+    Quando o visitante tenta entrar com <credencial>
+    Então nenhuma sessão autorizada é aberta
+
+    Exemplos:
+      | credencial |
+      | senha incorreta para o e-mail cadastrado |
+      | e-mail sem cadastro |
+
+  Cenário: HU-002.3 — Restringir a consulta após o login
+    Dado que Marina e Rafael possuem respectivamente A e B
+    Quando Marina entra e solicita diretamente o histórico de B
+    Então a consulta é recusada e nenhum registro de B é exibido
+```
+
+#### HU-003 — Recuperar senha
+
+**Descrição (Padrão Connextra):** Como um titular que esqueceu a senha, eu quero receber no meu e-mail instruções com um token temporário de uso único, para que eu possa recuperar o acesso ao meu histórico.
+
+**Dependências:** Depende de: HU-001.
+
+**Estimativa (Planning Poker):** 5 pontos
+
+**Prioridade:** 🟠 ALTA
+
+**Escopo da história.** Para e-mail conhecido, enviar instruções com token de uso único. Comparar a resposta genérica para e-mail desconhecido. Verificar nova senha segundo a regra do cadastro, token válido antes de 30 minutos, expirado a partir desse limite e já utilizado.
+
+**Critérios de Aceitação (Formato BDD - Gherkin):**
+
+```gherkin
+# language: pt
+Funcionalidade: HU-003 — Recuperar senha
+
+  Cenário: HU-003.1 — Solicitar instruções sem expor cadastros
+    Dado que apenas um dos dois endereços consultados pertence a uma conta
+    Quando é solicitada recuperação para cada endereço
+    Então a mensagem exibida é idêntica nas duas solicitações e somente o endereço cadastrado recebe as instruções
+
+  Esquema do Cenário: HU-003.2 — Respeitar validade e uso único
+    Dado que um token emitido às 10h está <uso>
+    Quando o titular envia a nova senha «abcdefgh», com confirmação idêntica, às <hora>
+    Então a redefinição é <resultado>
+
+    Exemplos:
+      | uso | hora | resultado |
+      | sem uso | 10h29 | aceita e o token é consumido |
+      | sem uso | 10h30 | recusada e a senha anterior continua válida |
+      | já utilizado | 10h10 | recusada e a senha vigente continua válida |
+
+  Esquema do Cenário: HU-003.3 — Aplicar a regra de senha do cadastro
+    Dado que o titular possui token válido ainda não usado
+    Quando envia a redefinição com <entrada>
+    Então a troca é recusada e as credenciais anteriores continuam válidas
+
+    Exemplos:
+      | entrada |
+      | senha ausente |
+      | senha de sete caracteres |
+      | confirmação ausente |
+      | confirmação diferente da senha |
+```
+
+#### HU-004 — Encerrar sessão
+
+**Descrição (Padrão Connextra):** Como uma usuária autenticada, eu quero encerrar minha sessão, para que meus registros deixem de estar acessíveis naquele navegador com a sessão encerrada.
+
+**Dependências:** Depende de: HU-002.
+
+**Estimativa (Planning Poker):** 2 pontos
+
+**Prioridade:** 🔴 CRÍTICA
+
+**Escopo da história.** Encerrar a sessão e verificar se o acesso posterior a recursos protegidos exige nova autenticação, inclusive ao retornar a uma página já visitada.
+
+**Critérios de Aceitação (Formato BDD - Gherkin):**
+
+```gherkin
+# language: pt
+Funcionalidade: HU-004 — Encerrar sessão
+
+  Cenário: HU-004.1 — Sair da conta atual
+    Dado que Marina está autenticada
+    Quando seleciona encerrar sessão
+    Então a sessão é encerrada e o acesso à conta passa a exigir autenticação
+
+  Cenário: HU-004.2 — Bloquear nova consulta com a sessão encerrada
+    Dado que o titular encerrou a sessão que permitia consultar A
+    Quando solicita novamente o histórico de A com a sessão anterior
+    Então a consulta exige nova autenticação e não devolve o histórico
+
+  Cenário: HU-004.3 — Autenticar novamente após sair
+    Dado que Rafael encerrou sua sessão
+    Quando entra novamente com suas credenciais válidas
+    Então pode consultar os registros de sua conta na nova sessão
+```
 
 #### **Especificação de Interface para a Funcionalidade (Wireframe):**
 
-**Localização da imagem:**
+**Entrar** — HU-002, HU-004
+
+![Wireframe — Entrar](./img/wireframe-fn01-login.png)
+
+**Criar conta** — HU-001
+
+![Wireframe — Criar conta](./img/wireframe-fn01-cadastro.png)
+
+**Recuperar acesso** — HU-003
+
+![Wireframe — Recuperar acesso](./img/wireframe-fn01-recuperacao.png)
+
+### FN-02 — Gerenciamento de veículos
+
+**Valor de Negócio:** Helena precisa distinguir dois carros com gastos e revisões diferentes. Identificar o veículo e manter sua quilometragem permite interpretar o histórico correto antes de decidir qual carro usar.
+
+#### HU-005 — Cadastrar veículo
+
+**Descrição (Padrão Connextra):** Como uma proprietária de dois carros, eu quero cadastrar cada veículo na minha conta, para que eu possa atribuir os gastos e serviços ao carro correto.
+
+**Dependências:** Depende de: HU-002.
+
+**Estimativa (Planning Poker):** 3 pontos
+
+**Prioridade:** 🔴 CRÍTICA
+
+**Escopo da história.** Cadastrar na conta correta. Verificar dados inválidos e a leitura inicial obrigatória e não negativa. O novo veículo deve ficar disponível somente ao titular.
+
+**Critérios de Aceitação (Formato BDD - Gherkin):**
+
+```gherkin
+# language: pt
+Funcionalidade: HU-005 — Cadastrar veículo
+
+  Esquema do Cenário: HU-005.1 — Cadastrar carro com leitura inicial
+    Dado que Helena está autenticada e ainda não cadastrou A
+    Quando às 10h de 05/12 cadastra um Ford Ka de 2020, sem placa, com 0 km e <referencia>
+    Então o veículo aparece uma vez e a leitura inicial de 0 km fica associada a <instante>
+
+    Exemplos:
+      | referencia | instante |
+      | sem informar outro instante | 05/12 às 10h |
+      | leitura válida informada em 04/12 às 17h | 04/12 às 17h |
+
+  Esquema do Cenário: HU-005.2 — Validar o cadastro do veículo
+    Dado que Helena está preenchendo o primeiro cadastro de veículo
+    Quando envia <entrada>
+    Então o cadastro é recusado e a lista continua vazia
+
+    Exemplos:
+      | entrada |
+      | somente marca em branco |
+      | somente modelo em branco |
+      | somente ano de fabricação em branco |
+      | somente quilometragem inicial em branco |
+      | dados cadastrais válidos com leitura inicial de −1 km |
+
+  Cenário: HU-005.3 — Restringir a titularidade do cadastro
+    Dado que Helena e Marina têm contas distintas
+    Quando Helena cadastra A em sua conta
+    Então A aparece para Helena e a consulta de Marina a A é recusada
+```
+
+#### HU-006 — Consultar veículos cadastrados
+
+**Descrição (Padrão Connextra):** Como uma proprietária de dois carros, eu quero consultar meus veículos e selecionar um deles, para que eu possa abrir o histórico do carro que pretendo usar.
+
+**Dependências:** Depende de: HU-005.
+
+**Estimativa (Planning Poker):** 2 pontos
+
+**Prioridade:** 🔴 CRÍTICA
+
+**Escopo da história.** Listar os carros da conta, tratar a lista vazia e selecionar o carro cujo histórico será consultado. Conferir o resultado com duas contas.
+
+**Critérios de Aceitação (Formato BDD - Gherkin):**
+
+```gherkin
+# language: pt
+Funcionalidade: HU-006 — Consultar veículos cadastrados
+
+  Cenário: HU-006.1 — Selecionar o histórico entre dois carros
+    Dado que Helena possui A com um serviço e B sem serviços
+    Quando seleciona A e depois B na lista
+    Então a consulta de A mostra um serviço e a de B mostra histórico vazio
+
+  Cenário: HU-006.2 — Consultar conta sem veículos
+    Dado que Marina tem uma conta sem carros cadastrados
+    Quando abre a lista de veículos
+    Então a lista contém zero veículos e nenhum carro fica selecionado
+
+  Cenário: HU-006.3 — Listar somente os veículos da conta
+    Dado que Helena possui A e B e Rafael possui C
+    Quando Rafael consulta seus veículos
+    Então a lista contém apenas C
+```
+
+#### HU-007 — Atualizar dados e quilometragem do veículo
+
+**Descrição (Padrão Connextra):** Como uma proprietária de dois carros, eu quero corrigir os dados de um carro e atualizar a leitura do hodômetro com data e hora, para que eu possa acompanhar os vencimentos pela quilometragem correta.
+
+**Dependências:** Depende de: HU-005.
+
+**Estimativa (Planning Poker):** 5 pontos
+
+**Prioridade:** 🔴 CRÍTICA
+
+**Escopo da história.** Verificar separadamente a edição cadastral sem mudança de leitura e a atualização do hodômetro. Aceitar leitura igual compatível e retroativa entre as vizinhas. Recusar leitura negativa, regressão cronológica ou valores diferentes no mesmo instante. A leitura mais recente determina o hodômetro atual.
+
+**Critérios de Aceitação (Formato BDD - Gherkin):**
+
+```gherkin
+# language: pt
+Funcionalidade: HU-007 — Atualizar dados e quilometragem do veículo
+
+  Cenário: HU-007.1 — Alterar dados cadastrais sem deslocamento
+    Dado que o carro A de Helena tem dados cadastrais preenchidos e leitura de 800 km
+    Quando ela altera um dado cadastral editável de A sem informar nova leitura
+    Então a consulta de A mostra o valor informado e mantém 800 km
+
+  Esquema do Cenário: HU-007.2 — Inserir leitura entre duas leituras conhecidas
+    Dado que A possui 100 km às 10h e 200 km às 12h do mesmo dia
+    Quando Helena informa <km> km às <hora>
+    Então a leitura é <resultado> e o hodômetro atual permanece em 200 km
+
+    Exemplos:
+      | km | hora | resultado |
+      | 100 | 11h | aceita |
+      | 150 | 11h | aceita |
+      | 201 | 11h | recusada |
+      | 101 | 10h | recusada |
+      | −1 | 11h | recusada |
+
+  Cenário: HU-007.3 — Atualizar a leitura mais recente
+    Dado que a última leitura de A é de 200 km às 12h
+    Quando Helena registra 220 km às 13h do mesmo dia
+    Então a quilometragem atual passa a 220 km
+
+  Cenário: HU-007.4 — Recusar edição por outro titular
+    Dado que A pertence a Helena e registra 200 km
+    Quando Marina solicita alterar sua leitura para 300 km
+    Então a edição é recusada e Helena continua vendo 200 km
+```
+
+#### HU-008 — Excluir veículo
+
+**Descrição (Padrão Connextra):** Como uma proprietária de veículo, eu quero conferir o veículo e a quantidade de registros afetados antes de confirmar sua exclusão definitiva, para que eu possa decidir se desejo remover todo aquele histórico.
+
+**Dependências:** Depende de: HU-005.
+
+**Estimativa (Planning Poker):** 5 pontos
+
+**Prioridade:** 🟠 ALTA
+
+**Escopo da história.** Exibir identificação, quantidade de registros e irreversibilidade. Verificar cancelamento, confirmação, tentativa por outro titular e falha durante a remoção. O resultado deve ser integral e preservar os demais veículos.
+
+**Critérios de Aceitação (Formato BDD - Gherkin):**
+
+```gherkin
+# language: pt
+Funcionalidade: HU-008 — Excluir veículo
+
+  Cenário: HU-008.1 — Confirmar remoção integral
+    Dado que A possui somente uma despesa direta de R$ 40 e B possui uma de R$ 20
+    Quando Helena solicita excluir A
+    Então a confirmação identifica A, uma despesa afetada e a irreversibilidade
+    E ao confirmar, A e sua despesa deixam de estar disponíveis e B conserva R$ 20
+
+  Cenário: HU-008.2 — Cancelar a remoção
+    Dado que A possui um serviço pago de R$ 80 e a confirmação de exclusão está aberta
+    Quando Helena cancela
+    Então A continua disponível com o serviço e o total de R$ 80
+
+  Cenário: HU-008.3 — Preservar o conjunto após falha
+    Dado que A possui uma despesa de R$ 50 e um serviço sem desembolso
+    Quando ocorre uma falha durante a exclusão confirmada de A
+    Então A, a despesa e o serviço continuam consultáveis e o total permanece R$ 50
+
+  Cenário: HU-008.4 — Impedir remoção por outra conta
+    Dado que A pertence a Helena
+    Quando Rafael solicita diretamente a exclusão de A
+    Então a operação é recusada e A permanece na conta de Helena
+```
+
+#### **Especificação de Interface para a Funcionalidade (Wireframe):**
+
+**Meus veículos** — HU-004, HU-005, HU-006, HU-007, HU-008
+
+![Wireframe — Meus veículos](./img/wireframe-fn02-veiculos.png)
+
+**Cadastrar ou editar veículo** — HU-005, HU-007
+
+![Wireframe — Cadastrar ou editar veículo](./img/wireframe-fn02-formulario-veiculo.png)
+
+**Excluir veículo** — HU-008
+
+![Wireframe — Excluir veículo](./img/wireframe-fn02-exclusao-veiculo.png)
+
+**Meus veículos · mobile** — HU-005, HU-006
+
+![Wireframe — Meus veículos em 360 px](./img/wireframe-mobile-veiculos.png)
+
+### FN-03 — Controle de despesas
+
+**Valor de Negócio:** Marina reúne pagamentos antes dispersos para apurar quanto gastou no mês. A identificação da origem permite conferir o orçamento e corrigir lançamentos sem duplicar combustível ou serviços.
+
+#### HU-009 — Registrar despesa direta
+
+**Descrição (Padrão Connextra):** Como uma proprietária que organiza o orçamento familiar, eu quero lançar uma despesa direta com veículo, data, categoria e valor, para que eu possa incluir o pagamento no orçamento do carro.
+
+**Dependências:** Depende de: HU-005.
+
+**Estimativa (Planning Poker):** 3 pontos
+
+**Prioridade:** 🔴 CRÍTICA
+
+**Escopo da história.** Registrar data e hora, categoria e valor positivo no carro escolhido. Recusar categoria reservada a combustível ou serviço pago e valor inválido. Conferir entrada por teclado.
+
+**Critérios de Aceitação (Formato BDD - Gherkin):**
+
+```gherkin
+# language: pt
+Funcionalidade: HU-009 — Registrar despesa direta
+
+  Cenário: HU-009.1 — Lançar gasto no carro selecionado
+    Dado que A totaliza R$ 20 e B totaliza R$ 10
+    Quando Marina registra em A estacionamento de R$ 30 com data e hora
+    Então A totaliza R$ 50 e B continua com R$ 10
+
+  Esquema do Cenário: HU-009.2 — Recusar desembolso inválido
+    Dado que A totaliza R$ 20
+    Quando Marina informa <valor> para estacionamento
+    Então o campo valor é indicado como inválido, os demais dados válidos são preservados e o total continua R$ 20
+
+    Exemplos:
+      | valor |
+      | R$ 0,00 |
+      | −R$ 1,00 |
+
+  Esquema do Cenário: HU-009.3 — Reservar as categorias de origem
+    Dado que A tem histórico vazio
+    Quando Marina tenta lançar uma despesa direta de R$ 70 na categoria <categoria>
+    Então nenhum lançamento é criado e o total de A permanece zero
+
+    Exemplos:
+      | categoria |
+      | combustível |
+      | serviço pago |
+```
+
+#### HU-010 — Consultar histórico de despesas
+
+**Descrição (Padrão Connextra):** Como um motorista de aplicativo, eu quero consultar as despesas do meu carro e a origem de cada valor, para que eu possa conferir quais pagamentos já registrei.
+
+**Dependências:** Depende de: HU-005. Condicionalmente, HU-009 para despesas diretas, HU-014 para abastecimentos e HU-019 para serviços pagos.
+
+**Estimativa (Planning Poker):** 3 pontos
+
+**Prioridade:** 🔴 CRÍTICA
+
+**Escopo da história.** Identificar a origem de cada pagamento, consultar histórico vazio e conferir isolamento. Avaliar a meta do histórico financeiro nas condições de RNF-005.
+
+**Critérios de Aceitação (Formato BDD - Gherkin):**
+
+```gherkin
+# language: pt
+Funcionalidade: HU-010 — Consultar histórico de despesas
+
+  Cenário: HU-010.1 — Identificar três origens
+    Dado que A tem estacionamento de R$ 10, abastecimento de R$ 40 e serviço pago de R$ 50
+    Quando Marina consulta o histórico de A
+    Então vê três lançamentos com suas respectivas origens e total de R$ 100
+
+  Cenário: HU-010.2 — Consultar histórico vazio
+    Dado que A não possui despesas e B possui uma despesa de R$ 50
+    Quando Marina consulta A
+    Então o histórico está vazio e o total é R$ 0,00
+
+  Cenário: HU-010.3 — Isolar a consulta financeira
+    Dado que B pertence a Rafael e tem despesa de R$ 50
+    Quando Marina solicita diretamente o histórico de B
+    Então nenhum lançamento ou total de B é revelado
+```
+
+#### HU-011 — Editar despesa direta
+
+**Descrição (Padrão Connextra):** Como uma proprietária que confere seus comprovantes, eu quero corrigir uma despesa direta, para que o histórico e o resumo reflitam o valor efetivamente pago.
+
+**Dependências:** Depende de: HU-009.
+
+**Estimativa (Planning Poker):** 3 pontos
+
+**Prioridade:** 🟠 ALTA
+
+**Escopo da história.** Corrigir o valor no mesmo registro e reconciliar histórico e total. Recusar valor inválido e impedir edição direta de gasto derivado ou pertencente a outro titular.
+
+**Critérios de Aceitação (Formato BDD - Gherkin):**
+
+```gherkin
+# language: pt
+Funcionalidade: HU-011 — Editar despesa direta
+
+  Cenário: HU-011.1 — Corrigir a mesma despesa
+    Dado que A tem despesas diretas de R$ 10 e R$ 40
+    Quando Marina corrige de R$ 10 para R$ 15 o primeiro lançamento
+    Então o histórico contém dois lançamentos e o total passa de R$ 50 para R$ 55
+
+  Cenário: HU-011.2 — Recusar correção inválida
+    Dado que A tem um lançamento direto de R$ 15
+    Quando Marina tenta alterar o valor para zero
+    Então o valor é recusado e o lançamento e o total permanecem em R$ 15
+
+  Esquema do Cenário: HU-011.3 — Proteger a origem de um gasto derivado
+    Dado que A contém um gasto de <origem> de R$ 60
+    Quando Marina tenta editar esse valor pelo controle de despesas diretas
+    Então a alteração é recusada e o valor de origem e o total continuam em R$ 60
+
+    Exemplos:
+      | origem |
+      | abastecimento |
+      | manutenção paga |
+```
+
+#### HU-012 — Excluir despesa direta
+
+**Descrição (Padrão Connextra):** Como uma proprietária que organiza o orçamento, eu quero excluir uma despesa direta lançada por engano, para que o valor deixe de compor os gastos do veículo.
+
+**Dependências:** Depende de: HU-009.
+
+**Estimativa (Planning Poker):** 2 pontos
+
+**Prioridade:** 🟠 ALTA
+
+**Escopo da história.** Retirar o lançamento próprio e sua contribuição do total. Preservar os demais lançamentos e impedir exclusão direta de valor originado em abastecimento ou manutenção.
+
+**Critérios de Aceitação (Formato BDD - Gherkin):**
+
+```gherkin
+# language: pt
+Funcionalidade: HU-012 — Excluir despesa direta
+
+  Cenário: HU-012.1 — Retirar um lançamento direto
+    Dado que A tem estacionamento de R$ 20 e pedágio de R$ 30
+    Quando Marina exclui o estacionamento
+    Então apenas o pedágio permanece e o total cai de R$ 50 para R$ 30
+
+  Esquema do Cenário: HU-012.2 — Impedir exclusão fora da origem
+    Dado que A contém apenas um gasto de <origem> de R$ 60
+    Quando Marina solicita sua exclusão como despesa direta
+    Então o gasto e sua origem permanecem e o total continua em R$ 60
+
+    Exemplos:
+      | origem |
+      | abastecimento |
+      | serviço pago |
+
+  Cenário: HU-012.3 — Preservar a despesa de outra conta
+    Dado que Rafael possui despesa direta de R$ 40 em B
+    Quando Marina solicita diretamente excluir essa despesa
+    Então a exclusão é recusada e Rafael continua vendo R$ 40
+```
+
+#### HU-013 — Consolidar e filtrar despesas
+
+**Descrição (Padrão Connextra):** Como uma proprietária que planeja os gastos do mês, eu quero filtrar despesas por período e categoria e obter o total selecionado, para que eu possa saber quanto do orçamento foi consumido por cada categoria.
+
+**Dependências:** Depende de: HU-010.
+
+**Estimativa (Planning Poker):** 5 pontos
+
+**Prioridade:** 🔴 CRÍTICA
+
+**Escopo da história.** Aplicar período e categoria isoladamente e em conjunto. Verificar seleção vazia e soma dos pagamentos distintos, incluindo os originados em outros históricos.
+
+**Critérios de Aceitação (Formato BDD - Gherkin):**
+
+```gherkin
+# language: pt
+Funcionalidade: HU-013 — Consolidar e filtrar despesas
+
+  Esquema do Cenário: HU-013.1 — Filtrar e somar a seleção
+    Dado que A tem pedágios de R$ 10 em maio e R$ 20 em junho e estacionamento de R$ 30 em junho
+    Quando Marina aplica <filtro>
+    Então o total selecionado é <total>
+
+    Exemplos:
+      | filtro | total |
+      | apenas junho | R$ 50 |
+      | apenas pedágio | R$ 30 |
+      | junho e pedágio | R$ 20 |
+
+  Cenário: HU-013.2 — Consolidar pagamentos sem duplicar
+    Dado que em junho A tem combustível de R$ 80, serviço pago de R$ 100 e preventiva apenas programada
+    Quando Marina consolida junho para A
+    Então o total é R$ 180 em dois lançamentos
+
+  Cenário: HU-013.3 — Tratar seleção sem resultados
+    Dado que em junho A só tem um pedágio de R$ 20
+    Quando Marina filtra junho e estacionamento
+    Então nenhum lançamento é selecionado e o total é R$ 0,00
+```
+
+#### **Especificação de Interface para a Funcionalidade (Wireframe):**
+
+**Histórico de despesas** — HU-009, HU-010, HU-011, HU-012, HU-013
+
+![Wireframe — Histórico de despesas](./img/wireframe-fn03-despesas.png)
+
+**Registrar ou editar despesa** — HU-009, HU-011
+
+![Wireframe — Registrar ou editar despesa](./img/wireframe-fn03-formulario-despesa.png)
+
+**Excluir despesa direta** — HU-012
+
+![Wireframe — Excluir despesa direta](./img/wireframe-fn03-exclusao-despesa.png)
+
+### FN-04 — Controle de abastecimentos
+
+**Valor de Negócio:** Para Rafael, o preço de um abastecimento isolado explica pouco sobre o custo de trabalhar com o carro. O histórico permite relacionar litros, desembolsos e distância em intervalos comparáveis.
+
+#### HU-014 — Registrar abastecimento
+
+**Descrição (Padrão Connextra):** Como um motorista de aplicativo, eu quero registrar data e hora, valor, litros, hodômetro e se completei o tanque do meu carro, para que eu possa relacionar cada pagamento à distância percorrida.
+
+**Dependências:** Depende de: HU-005.
+
+**Estimativa (Planning Poker):** 3 pontos
+
+**Prioridade:** 🟠 ALTA
+
+**Escopo da história.** Registrar data e hora, valor, litros, leitura e tanque cheio ou parcial. Validar volume e valor positivos e ordem do hodômetro. Conferir que uma falha preserve a coerência entre o abastecimento e seu único lançamento financeiro.
+
+**Critérios de Aceitação (Formato BDD - Gherkin):**
+
+```gherkin
+# language: pt
+Funcionalidade: HU-014 — Registrar abastecimento
+
+  Esquema do Cenário: HU-014.1 — Registrar a parada uma única vez
+    Dado que A totaliza R$ 10 e tem última leitura de 900 km
+    Quando Rafael registra às 09h de 05/12 um abastecimento <tipo> de 10 L por R$ 60 aos 1.000 km
+    Então o histórico mostra data, hora, leitura, volume e marcação <tipo> e o total passa a R$ 70 com uma única contribuição de R$ 60
+
+    Exemplos:
+      | tipo |
+      | cheio |
+      | parcial |
+
+  Esquema do Cenário: HU-014.2 — Validar volume e preço
+    Dado que o veículo não tem gastos registrados
+    Quando Rafael informa <litros> L e R$ <valor> com leitura válida
+    Então o abastecimento é recusado e o histórico financeiro permanece vazio
+
+    Exemplos:
+      | litros | valor |
+      | 0 | 60 |
+      | 10 | 0 |
+      | −1 | 60 |
+
+  Esquema do Cenário: HU-014.3 — Respeitar a sequência cronológica
+    Dado que A tem leituras de 900 km às 09h e 1.000 km às 11h
+    Quando Rafael lança retroativamente um abastecimento às 10h com <km> km
+    Então o registro é <resultado> e a leitura atual continua em 1.000 km
+
+    Exemplos:
+      | km | resultado |
+      | 950 | aceito |
+      | 1001 | recusado |
+      | 899 | recusado |
+
+  Cenário: HU-014.4 — Manter os históricos após falha
+    Dado que A tem um abastecimento de R$ 60 e total de R$ 60
+    Quando a gravação de outro abastecimento de R$ 30 falha antes da conclusão
+    Então continua existindo um abastecimento e o total permanece R$ 60
+```
+
+#### HU-015 — Consultar histórico de abastecimentos
+
+**Descrição (Padrão Connextra):** Como um motorista de aplicativo, eu quero consultar os abastecimentos em ordem de data, para que eu possa localizar o comprovante correspondente a cada parada.
+
+**Dependências:** Depende de: HU-005. Condicionalmente, HU-014 para histórico preenchido.
+
+**Estimativa (Planning Poker):** 2 pontos
+
+**Prioridade:** 🟠 ALTA
+
+**Escopo da história.** Conferir consulta vazia e com diversos abastecimentos em ordem de data do carro selecionado, inclusive quando outro veículo tem registros no mesmo período.
+
+**Critérios de Aceitação (Formato BDD - Gherkin):**
+
+```gherkin
+# language: pt
+Funcionalidade: HU-015 — Consultar histórico de abastecimentos
+
+  Cenário: HU-015.1 — Ordenar pelo instante do abastecimento
+    Dado que Rafael registrou em A primeiro uma parada das 12h e depois outra das 08h do mesmo dia
+    Quando consulta o histórico em ordem cronológica crescente
+    Então vê a parada das 08h antes da parada das 12h
+
+  Cenário: HU-015.2 — Consultar veículo sem abastecimentos
+    Dado que A está sem registros e B tem uma parada às 09h
+    Quando Rafael consulta A
+    Então a lista de A tem zero abastecimentos
+
+  Cenário: HU-015.3 — Proteger paradas de outra conta
+    Dado que Helena possui um abastecimento em B
+    Quando Rafael solicita diretamente as paradas de B
+    Então a consulta é recusada e a parada de Helena não é exibida
+```
+
+#### HU-016 — Corrigir ou excluir abastecimento
+
+**Descrição (Padrão Connextra):** Como um motorista de aplicativo, eu quero corrigir ou excluir um abastecimento incorreto, para que meus gastos e indicadores voltem a refletir os registros válidos.
+
+**Dependências:** Depende de: HU-014.
+
+**Estimativa (Planning Poker):** 5 pontos
+
+**Prioridade:** 🟠 ALTA
+
+**Escopo da história.** Edição: corrigir o registro, preservar a sequência de leituras e atualizar o mesmo desembolso. Exclusão: remover registro e contribuição financeira. Em ambos os casos, recalcular os indicadores afetados ou indicar indisponibilidade se faltar uma fronteira.
+
+**Critérios de Aceitação (Formato BDD - Gherkin):**
+
+```gherkin
+# language: pt
+Funcionalidade: HU-016 — Corrigir ou excluir abastecimento
+
+  Cenário: HU-016.1 — Corrigir litros e valor na origem
+    Dado que há dois tanques cheios a 100 e 200 km com intervalo confirmado, 10 L finais e único gasto do intervalo de R$ 60
+    Quando Rafael corrige o fechamento para 8 L e R$ 48 e confirma a completude do intervalo corrigido
+    Então o mesmo pagamento passa a R$ 48, o consumo passa de 10 para 12,5 km/L e o custo passa de R$ 0,60 para R$ 0,48 por km
+
+  Cenário: HU-016.2 — Excluir um abastecimento intermediário
+    Dado que entre tanques cheios a 100 e 200 km há uma parada parcial indevida de 5 L por R$ 30 e fechamento de 10 L por R$ 60
+    Quando Rafael exclui a parada indevida e confirma a completude dos registros restantes
+    Então o total do intervalo cai de R$ 90 para R$ 60, o consumo é 10 km/L e o custo é R$ 0,60/km
+
+  Cenário: HU-016.3 — Preservar dados diante de falha
+    Dado que A tem um abastecimento de R$ 60 aos 100 km
+    Quando a exclusão desse registro falha antes da conclusão
+    Então o registro, a leitura de 100 km e o lançamento de R$ 60 permanecem disponíveis
+
+  Cenário: HU-016.4 — Impedir edição cronologicamente incompatível
+    Dado que a leitura de abastecimento de 100 km às 10h precede uma leitura de 120 km às 11h
+    Quando Rafael tenta alterar a primeira para 130 km
+    Então a correção é recusada e ambas as leituras originais são preservadas
+```
+
+#### HU-017 — Calcular consumo médio de combustível
+
+**Descrição (Padrão Connextra):** Como um motorista de aplicativo, eu quero confirmar os abastecimentos entre dois tanques cheios consecutivos e consultar o consumo médio, para que eu possa comparar quantos quilômetros percorri por litro em cada intervalo válido.
+
+**Dependências:** Depende de: HU-014.
+
+**Estimativa (Planning Poker):** 5 pontos
+
+**Prioridade:** 🟠 ALTA
+
+**Escopo da história.** Entre tanques cheios consecutivos, excluir os litros iniciais, incluir os intermediários e finais e dividir a distância pelo volume. Exigir confirmação de completude, distância e volume positivos. Sem os dados necessários, indicar indisponibilidade.
+
+**Critérios de Aceitação (Formato BDD - Gherkin):**
+
+```gherkin
+# language: pt
+Funcionalidade: HU-017 — Calcular consumo médio de combustível
+
+  Cenário: HU-017.1 — Calcular entre cheios consecutivos
+    Dado que A tem tanque cheio aos 10.000 km com 45 L, parada parcial de 10 L e próximo tanque cheio aos 10.400 km com 30 L
+    Quando Rafael confirma todos os registros e consulta esse intervalo
+    Então o cálculo usa 400 km e 40 L e apresenta 10 km/L, excluindo os 45 L da abertura
+
+  Cenário: HU-017.2 — Exigir confirmação de completude
+    Dado que há dois cheios consecutivos, distância de 400 km e reposição de 40 L
+    Quando Rafael consulta o intervalo sem confirmar todos os abastecimentos
+    Então o consumo está indisponível
+
+  Esquema do Cenário: HU-017.3 — Recusar intervalo sem base de cálculo
+    Dado que para o carro selecionado o intervalo apresenta <condicao>
+    Quando Rafael consulta o consumo
+    Então a medida fica indisponível, sem apresentar valor numérico
+
+    Exemplos:
+      | condicao |
+      | apenas um tanque cheio |
+      | distância de zero entre dois cheios |
+      | volume total desconhecido entre os cheios |
+```
+
+#### HU-018 — Calcular custo por quilômetro
+
+**Descrição (Padrão Connextra):** Como um motorista de aplicativo, eu quero calcular o gasto total registrado por quilômetro no mesmo intervalo das leituras, para que eu possa estimar quanto custou rodar com meu carro.
+
+**Dependências:** Depende de: HU-013. Condicionalmente, HU-007 ou HU-014 ou HU-019 conforme a origem das leituras de fronteira.
+
+**Estimativa (Planning Poker):** 5 pontos
+
+**Prioridade:** 🟠 ALTA
+
+**Escopo da história.** Somar pagamentos do carro após a abertura e até o fechamento inclusive e dividir pela distância entre as mesmas fronteiras. Conferir duas casas decimais, distância desconhecida ou não positiva e independência da confirmação exigida para km/L.
+
+**Critérios de Aceitação (Formato BDD - Gherkin):**
+
+```gherkin
+# language: pt
+Funcionalidade: HU-018 — Calcular custo por quilômetro
+
+  Cenário: HU-018.1 — Usar as fronteiras do custo
+    Dado que A tem 10.000 km às 08h e 10.400 km às 18h, R$ 120 às 08h, R$ 240 depois das 08h e serviço de R$ 60 às 18h
+    Quando Rafael consulta o custo nesse intervalo
+    Então somente R$ 300 entram no numerador e o custo registrado é R$ 0,75/km, com duas casas decimais
+
+  Cenário: HU-018.2 — Apurar custo sem confirmação de consumo
+    Dado que A tem leituras a 100 e 200 km, R$ 50 registrados entre elas e nenhuma confirmação de abastecimentos
+    Quando Rafael consulta as medidas
+    Então o custo é R$ 0,50/km e o consumo fica indisponível
+
+  Esquema do Cenário: HU-018.3 — Recusar distância sem base para divisão
+    Dado que o intervalo tem despesas de R$ 50 e <leituras>
+    Quando Rafael consulta o custo por quilômetro
+    Então o custo é apresentado como indisponível
+
+    Exemplos:
+      | leituras |
+      | leituras inicial e final de 100 km |
+      | leitura de fechamento ausente |
+```
+
+#### **Especificação de Interface para a Funcionalidade (Wireframe):**
+
+**Histórico de abastecimentos** — HU-014, HU-015, HU-016
+
+![Wireframe — Histórico de abastecimentos](./img/wireframe-fn04-abastecimentos.png)
+
+**Registrar ou editar abastecimento** — HU-014, HU-016
+
+![Wireframe — Registrar ou editar abastecimento](./img/wireframe-fn04-formulario-abastecimento.png)
+
+**Indicadores de utilização** — HU-017, HU-018
+
+![Wireframe — Indicadores de utilização](./img/wireframe-fn04-indicadores.png)
+
+**Novo abastecimento · mobile** — HU-014
+
+![Wireframe — Novo abastecimento em 360 px](./img/wireframe-mobile-abastecimento.png)
+
+### FN-05 — Controle de manutenções
+
+**Valor de Negócio:** Marina precisa saber o que pagou à oficina e Helena precisa saber em qual carro o serviço foi feito. Consultar o histórico e programar a próxima revisão ajuda ambas a distinguir o gasto realizado da manutenção que ainda exige atenção.
+
+#### HU-019 — Registrar e consultar manutenções realizadas
+
+**Descrição (Padrão Connextra):** Como uma proprietária que acompanha as revisões, eu quero registrar um serviço realizado e consultar o histórico de serviços do carro selecionado, para que eu possa conferir o que foi feito, quanto paguei e qual preventiva foi atendida.
+
+**Dependências:** Depende de: HU-005. Condicionalmente, HU-022 quando houver preventiva atendida.
+
+**Estimativa (Planning Poker):** 5 pontos
+
+**Prioridade:** 🔴 CRÍTICA
+
+**Escopo da história.** Registrar serviço com data, quilometragem, valor opcional e vínculo quando aplicável. Serviço pago gera um desembolso; serviço sem custo não gera despesa. Consultar em outro acesso todo o histórico do veículo, inclusive serviços anteriores, e tratar histórico vazio.
+
+**Critérios de Aceitação (Formato BDD - Gherkin):**
+
+```gherkin
+# language: pt
+Funcionalidade: HU-019 — Registrar e consultar manutenções realizadas
+
+  Cenário: HU-019.1 — Registrar serviços e consultar o histórico completo
+    Dado que A tem um serviço anterior sem custo, total zero e uma preventiva ativa de troca de óleo
+    Quando Marina registra em A a troca de óleo por R$ 80 com data, hora, leitura válida e vínculo com essa preventiva
+    Então a preventiva fica concluída e, em outro acesso, o histórico de A mostra os dois serviços e apenas um pagamento de R$ 80
+
+  Cenário: HU-019.2 — Consultar um histórico sem serviços
+    Dado que A tem uma preventiva programada e nenhum serviço realizado
+    Quando Helena consulta os serviços realizados em A
+    Então o histórico está vazio e o total financeiro é zero
+
+  Esquema do Cenário: HU-019.3 — Impedir conclusão por vínculo inválido
+    Dado que uma preventiva ativa de troca de óleo pertence a Marina e ao carro A
+    Quando é solicitada a conclusão usando <servico>
+    Então o vínculo é recusado e a preventiva permanece ativa
+
+    Exemplos:
+      | servico |
+      | identificador de serviço inexistente |
+      | serviço de outro titular |
+      | troca de óleo do carro B da mesma titular |
+      | troca de pneus de A que não atende à preventiva |
+```
+
+#### HU-020 — Editar manutenção realizada
+
+**Descrição (Padrão Connextra):** Como uma proprietária que confere notas da oficina, eu quero editar um serviço realizado, para que o histórico, o valor pago e a situação da preventiva vinculada reflitam a correção.
+
+**Dependências:** Depende de: HU-019. Condicionalmente, HU-022 se houver vínculo.
+
+**Estimativa (Planning Poker):** 5 pontos
+
+**Prioridade:** 🟠 ALTA
+
+**Escopo da história.** Corrigir um serviço existente mantendo sua identidade. Alterar o mesmo lançamento financeiro, conferir leitura retroativa e reavaliar a preventiva vinculada com os registros remanescentes. Verificar que uma edição inválida preserve o histórico. Com outro serviço válido, a preventiva continua concluída. Sem vínculo válido, volta a ativa com os prazos originais e é reclassificada pelos valores atuais. Uma preventiva cancelada permanece cancelada.
+
+**Critérios de Aceitação (Formato BDD - Gherkin):**
+
+```gherkin
+# language: pt
+Funcionalidade: HU-020 — Editar manutenção realizada
+
+  Cenário: HU-020.1 — Corrigir somente o pagamento
+    Dado que A tem um serviço de R$ 80 que concluiu sua única preventiva e total financeiro de R$ 80
+    Quando Marina corrige exclusivamente o valor do serviço para R$ 95
+    Então o mesmo serviço consta uma vez, o total sobe a R$ 95 e a preventiva permanece concluída
+
+  Esquema do Cenário: HU-020.2 — Reavaliar após invalidar o vínculo
+    Dado que a preventiva de óleo P venceu ontem e está concluída por um serviço registrado como troca de óleo; há <outros> outros serviços válidos para P
+    Quando Marina corrige o serviço para troca de pneus, que não atende P
+    Então P fica <estado> e a data original de vencimento é preservada
+
+    Exemplos:
+      | outros | estado |
+      | 0 | ativa e atrasada |
+      | 1 | concluída |
+
+  Cenário: HU-020.3 — Recusar correção que quebra a sequência
+    Dado que o serviço de R$ 80 às 10h registra 100 km, há leitura de 110 km às 11h e a preventiva está concluída
+    Quando Marina tenta corrigir o serviço para 120 km e R$ 95
+    Então a alteração é recusada, permanecem os 100 km e os R$ 80 e a preventiva continua concluída
+
+  Cenário: HU-020.4 — Preservar estado integral se a edição falhar
+    Dado que o serviço pago de R$ 80 aos 100 km é o único vínculo válido e o painel não lista a preventiva concluída
+    Quando falha a operação que alteraria o valor, a leitura e o vínculo desse serviço
+    Então o serviço e o lançamento permanecem em R$ 80, a leitura permanece em 100 km e a preventiva continua concluída e fora da lista
+```
+
+#### HU-021 — Excluir manutenção realizada
+
+**Descrição (Padrão Connextra):** Como uma proprietária de veículo, eu quero excluir um serviço lançado por engano, para que seu valor deixe de compor os gastos e a preventiva vinculada seja reavaliada.
+
+**Dependências:** Depende de: HU-019. Condicionalmente, HU-022 se houver vínculo.
+
+**Estimativa (Planning Poker):** 5 pontos
+
+**Prioridade:** 🟠 ALTA
+
+**Escopo da história.** Excluir o serviço próprio e retirar sua contribuição financeira sem órfãos. Preservar outros serviços e reavaliar eventual preventiva vinculada. Comparar os casos com e sem outro serviço associado. Com outro serviço válido, a preventiva continua concluída. Sem vínculo válido, volta a ativa com os prazos originais e é reclassificada pelos valores atuais. Uma preventiva cancelada permanece cancelada.
+
+**Critérios de Aceitação (Formato BDD - Gherkin):**
+
+```gherkin
+# language: pt
+Funcionalidade: HU-021 — Excluir manutenção realizada
+
+  Cenário: HU-021.1 — Reabrir e recalcular após excluir o último vínculo
+    Dado que P é a única preventiva, venceu ontem aos 1.000 km e foi concluída pelo único serviço de R$ 80 aos 990 km; há uma leitura posterior de 1.010 km
+    Quando Marina exclui esse serviço
+    Então o serviço, sua leitura de 990 km e seu pagamento saem dos históricos
+    E P volta a ativa com os prazos originais, aparece atrasada no painel e seu índice é 0
+
+  Esquema do Cenário: HU-021.2 — Conservar a conclusão ou o cancelamento
+    Dado que um serviço de R$ 80 vinculado a P é o único desembolso, P está <anterior> e há <outros> outros serviços válidos sem custo que a atendem
+    Quando Marina exclui o serviço pago
+    Então o total passa a zero e P continua <anterior>, fora da lista de pendências
+
+    Exemplos:
+      | anterior | outros |
+      | concluída | 1 |
+      | cancelada | 0 |
+
+  Cenário: HU-021.3 — Preservar os registros após falha
+    Dado que P está concluída por seu único serviço de R$ 80 aos 990 km
+    Quando a operação de exclusão desse serviço falha
+    Então continuam disponíveis serviço, pagamento, leitura e vínculo
+    E P continua concluída e o painel conserva seu estado anterior
+
+  Cenário: HU-021.4 — Impedir exclusão por outra conta
+    Dado que o serviço de Helena em B custa R$ 80 e conclui a preventiva P
+    Quando Marina solicita diretamente excluir esse serviço
+    Então a exclusão é recusada, o total de B permanece R$ 80 e P continua concluída
+```
+
+#### HU-022 — Programar manutenção preventiva
+
+**Descrição (Padrão Connextra):** Como uma proprietária de veículo, eu quero programar uma preventiva por data, quilometragem ou ambos, para que eu possa planejar quando providenciar o próximo serviço.
+
+**Dependências:** Depende de: HU-005.
+
+**Estimativa (Planning Poker):** 3 pontos
+
+**Prioridade:** 🔴 CRÍTICA
+
+**Escopo da história.** Registrar o prazo escolhido pelo titular por data, quilometragem ou ambos. Exigir ao menos um critério e conferir que a programação não acrescente uma despesa.
+
+**Critérios de Aceitação (Formato BDD - Gherkin):**
+
+```gherkin
+# language: pt
+Funcionalidade: HU-022 — Programar manutenção preventiva
+
+  Esquema do Cenário: HU-022.1 — Programar pelos critérios escolhidos
+    Dado que A está a 1.000 km em 05/12 e tem total financeiro zero
+    Quando Marina programa revisão com <criterio>
+    Então a preventiva fica ativa com <criterio> e o total financeiro continua zero
+
+    Exemplos:
+      | criterio |
+      | data de 20 de dezembro |
+      | leitura de 1.400 km |
+      | data de 20 de dezembro e leitura de 1.400 km |
+
+  Cenário: HU-022.2 — Exigir ao menos um vencimento
+    Dado que A não tem preventivas
+    Quando Marina solicita programação sem data nem quilometragem limite
+    Então nenhuma preventiva é criada e a ausência de critério é indicada
+
+  Cenário: HU-022.3 — Recusar programação para veículo alheio
+    Dado que B pertence a Rafael
+    Quando Marina solicita programar revisão em B para 20 de dezembro
+    Então a operação é recusada e o histórico de preventivas de B permanece inalterado
+```
+
+#### HU-023 — Identificar situação de vencimento das manutenções
+
+**Descrição (Padrão Connextra):** Como uma proprietária de dois carros, eu quero identificar a situação de cada preventiva pelos prazos e leituras do carro selecionado, para que eu possa priorizar os serviços próximos ou atrasados.
+
+**Dependências:** Depende de: HU-022. Condicionalmente, HU-007, HU-014 ou HU-019 se fornecerem a leitura para um limite em km.
+
+**Estimativa (Planning Poker):** 5 pontos
+
+**Prioridade:** 🔴 CRÍTICA
+
+**Escopo da história.** Comparar 31, 30, zero e menos um dia; 501, 500, zero e menos um quilômetro restante. Com dois critérios, aplicar o mais urgente. Verificar leitura ausente e distinção entre preventiva ativa, concluída e cancelada.
+
+**Critérios de Aceitação (Formato BDD - Gherkin):**
+
+```gherkin
+# language: pt
+Funcionalidade: HU-023 — Identificar situação de vencimento das manutenções
+
+  Esquema do Cenário: HU-023.1 — Classificar por dias restantes
+    Dado que P está ativa e seu vencimento por data tem saldo de <saldo> dias em relação a hoje
+    Quando Marina consulta P
+    Então a situação é <estado>
+
+    Exemplos:
+      | saldo | estado |
+      | 31 | em dia |
+      | 30 | próxima do vencimento |
+      | 0 | próxima do vencimento |
+      | −1 | atrasada |
+
+  Esquema do Cenário: HU-023.2 — Classificar por quilômetros restantes
+    Dado que P está ativa com limite de 10.000 km e a leitura atual é <km> km
+    Quando Helena consulta P
+    Então a situação é <estado>
+
+    Exemplos:
+      | km | estado |
+      | 9.499 | em dia |
+      | 9.500 | próxima do vencimento |
+      | 10.000 | próxima do vencimento |
+      | 10.001 | atrasada |
+
+  Esquema do Cenário: HU-023.3 — Usar o limite mais urgente
+    Dado que P vence em <dias> dias e faltam <km> km até seu limite
+    Quando Helena consulta a situação
+    Então P aparece como <estado>
+
+    Exemplos:
+      | dias | km | estado |
+      | 31 | 500 | próxima do vencimento |
+      | −1 | 501 | atrasada |
+      | 30 | −1 | atrasada |
+
+  Cenário: HU-023.4 — Reconhecer falta de leitura
+    Dado que P tem apenas vencimento por quilometragem e o carro não tem leitura registrada
+    Quando Helena consulta P
+    Então o sistema indica que falta a quilometragem atual para determinar a situação
+```
+
+#### **Especificação de Interface para a Funcionalidade (Wireframe):**
+
+**Manutenções** — HU-019, HU-020, HU-021, HU-022, HU-023
+
+![Wireframe — Manutenções](./img/wireframe-fn05-manutencoes.png)
+
+**Registrar serviço realizado** — HU-019
+
+![Wireframe — Registrar serviço realizado](./img/wireframe-fn05-registro-servico.png)
+
+**Programar preventiva** — HU-022, HU-023
+
+![Wireframe — Programar preventiva](./img/wireframe-fn05-programacao.png)
+
+**Editar serviço realizado** — HU-020, HU-021
+
+![Wireframe — Editar serviço realizado](./img/wireframe-fn05-edicao-exclusao.png)
+
+### FN-06 — Dashboard e índice de manutenção veicular
+
+**Valor de Negócio:** O painel reúne o orçamento de Marina, os indicadores de uso de Rafael e as pendências de cada carro de Helena. O proprietário pode conferir uma revisão atrasada mesmo quando a média das demais preventivas é alta.
+
+#### HU-024 — Visualizar resumo financeiro
+
+**Descrição (Padrão Connextra):** Como uma proprietária que planeja o orçamento familiar, eu quero ver no painel o total gasto com meu carro no período escolhido, para que eu possa conferir o impacto do veículo no orçamento do mês.
+
+**Dependências:** Depende de: HU-013.
+
+**Estimativa (Planning Poker):** 3 pontos
+
+**Prioridade:** 🔴 CRÍTICA
+
+**Escopo da história.** Conciliar no painel o total do período com os pagamentos distintos do veículo. Verificar total após correção ou exclusão e ao alternar veículos.
+
+**Critérios de Aceitação (Formato BDD - Gherkin):**
+
+```gherkin
+# language: pt
+Funcionalidade: HU-024 — Visualizar resumo financeiro
+
+  Cenário: HU-024.1 — Conciliar painel e histórico do período
+    Dado que A tem em junho estacionamento de R$ 20, abastecimento de R$ 60 e serviço de R$ 80, além de R$ 10 em maio
+    Quando Marina consulta junho para A
+    Então o painel e o histórico filtrado mostram R$ 160
+
+  Esquema do Cenário: HU-024.2 — Refletir alteração na origem
+    Dado que A tem em junho apenas um serviço pago de R$ 80
+    Quando Marina <acao> e consulta junho
+    Então o painel e o histórico financeiro de A mostram <total>
+
+    Exemplos:
+      | acao | total |
+      | edita o mesmo serviço para R$ 95 | R$ 95 |
+      | exclui o serviço | R$ 0 |
+
+  Cenário: HU-024.3 — Alternar veículos sem misturar contas
+    Dado que Helena tem A com R$ 20 e B com R$ 50 no mês; Rafael tem C com R$ 70
+    Quando Helena alterna de A para B no painel do mês
+    Então o total muda de R$ 20 para R$ 50 e C não aparece na seleção
+```
+
+#### HU-025 — Visualizar indicadores de utilização do veículo
+
+**Descrição (Padrão Connextra):** Como um motorista de aplicativo, eu quero ver no painel o consumo e o custo por quilômetro com intervalo, unidade e disponibilidade de cada medida, para que eu possa interpretar os valores mesmo quando apenas um deles estiver disponível.
+
+**Dependências:** Depende de: HU-017,HU-018.
+
+**Estimativa (Planning Poker):** 3 pontos
+
+**Prioridade:** 🟠 ALTA
+
+**Escopo da história.** Apresentar veículo, intervalo e unidades de km/L e R$/km. Verificar ambos disponíveis, somente uma medida disponível e nenhuma disponível.
+
+**Critérios de Aceitação (Formato BDD - Gherkin):**
+
+```gherkin
+# language: pt
+Funcionalidade: HU-025 — Visualizar indicadores de utilização do veículo
+
+  Cenário: HU-025.1 — Apresentar unidades e intervalo
+    Dado que A percorreu 400 km entre 08h e 18h no dia 05/12, com 40 L válidos confirmados e R$ 300 gastos no intervalo
+    Quando Rafael seleciona A e esse intervalo
+    Então o painel identifica A, intervalo de 08h a 18h em 05/12, consumo de 10 km/L e custo de R$ 0,75/km
+
+  Esquema do Cenário: HU-025.2 — Exibir a disponibilidade de cada indicador
+    Dado que para o intervalo selecionado as fontes de A fornecem <consumo> para km/L e <custo> para R$/km
+    Quando Rafael abre os indicadores
+    Então o campo de consumo apresenta <consumo> e o de custo apresenta <custo>, cada qual com a unidade correspondente quando numérico
+
+    Exemplos:
+      | consumo | custo |
+      | 10 | indisponível |
+      | indisponível | 0,75 |
+      | indisponível | indisponível |
+
+  Cenário: HU-025.3 — Trocar o contexto dos indicadores
+    Dado que as medidas válidas para A são 10 km/L e R$ 0,75/km e para B são 8 km/L e R$ 1,00/km no mesmo período
+    Quando Helena troca A por B
+    Então os indicadores passam a 8 km/L e R$ 1,00/km e identificam o veículo B
+```
+
+#### HU-026 — Visualizar índice de manutenção veicular
+
+**Descrição (Padrão Connextra):** Como uma proprietária de veículo, eu quero consultar o índice de manutenção de 0 a 100, sua classificação e os registros que o explicam, ou o motivo da indisponibilidade, para que eu possa avaliar a regularidade das preventivas cadastradas.
+
+**Dependências:** Depende de: HU-023.
+
+**Estimativa (Planning Poker):** 5 pontos
+
+**Prioridade:** 🔴 CRÍTICA
+
+**Escopo da história.** Calcular a média das preventivas ativas: 100 em dia, 50 próxima e zero atrasada. Arredondar ao inteiro mais próximo, com meio ponto para cima. Conferir faixas 90–100 Excelente, 70–89 Bom, 50–69 Atenção e 0–49 Manutenções prioritárias. Sem ativas ou com alguma situação indeterminada, informar motivo e dados insuficientes. Explicitar o caráter informativo, sem diagnóstico mecânico ou garantia de segurança.
+
+**Critérios de Aceitação (Formato BDD - Gherkin):**
+
+```gherkin
+# language: pt
+Funcionalidade: HU-026 — Visualizar índice de manutenção veicular
+
+  Cenário: HU-026.1 — Explicar a média informativa
+    Dado que A tem três preventivas ativas em dia, uma próxima e uma atrasada
+    Quando Marina consulta o índice e seus fundamentos
+    Então vê (100 + 100 + 100 + 50 + 0) / 5 = 70, classificação Bom e a atrasada na lista
+    E o painel identifica regularidade dos registros, sem diagnóstico mecânico nem garantia de segurança
+
+  Esquema do Cenário: HU-026.2 — Classificar os extremos de cada faixa
+    Dado que entre 100 preventivas ativas de A há <emdia> em dia e <atrasadas> atrasadas
+    Quando Marina abre o índice
+    Então o painel apresenta <emdia> pontos e classificação <classe>
+
+    Exemplos:
+      | emdia | atrasadas | classe |
+      | 0 | 100 | Manutenções prioritárias |
+      | 49 | 51 | Manutenções prioritárias |
+      | 50 | 50 | Atenção |
+      | 69 | 31 | Atenção |
+      | 70 | 30 | Bom |
+      | 89 | 11 | Bom |
+      | 90 | 10 | Excelente |
+      | 100 | 0 | Excelente |
+
+  Cenário: HU-026.3 — Arredondar antes de classificar
+    Dado que A tem 139 preventivas em dia e 61 atrasadas, todas ativas
+    Quando Marina consulta a média
+    Então o valor de 69,5 é arredondado para 70 pontos e classificado como Bom
+
+  Esquema do Cenário: HU-026.4 — Explicar indisponibilidade sem média parcial
+    Dado que o veículo apresenta <base>
+    Quando Marina solicita o índice
+    Então o painel mostra Dados insuficientes, sem pontuação, com o motivo <motivo>
+
+    Exemplos:
+      | base | motivo |
+      | somente preventivas concluídas ou canceladas | ausência de preventivas ativas |
+      | uma preventiva em dia e outra ativa por quilometragem sem leitura atual | falta de quilometragem atual para a segunda preventiva |
+```
+
+#### HU-027 — Visualizar manutenções pendentes
+
+**Descrição (Padrão Connextra):** Como uma proprietária de dois carros, eu quero ver as preventivas próximas ou atrasadas do veículo mesmo com índice alto ou indisponível, para que eu possa decidir qual serviço providenciar antes de viajar.
+
+**Dependências:** Depende de: HU-023.
+
+**Estimativa (Planning Poker):** 3 pontos
+
+**Prioridade:** 🔴 CRÍTICA
+
+**Escopo da história.** Listar todas as preventivas conhecidas próximas ou atrasadas para o carro selecionado, inclusive quando o índice for alto ou estiver indisponível. Verificar também o caso sem pendências identificadas.
+
+**Critérios de Aceitação (Formato BDD - Gherkin):**
+
+```gherkin
+# language: pt
+Funcionalidade: HU-027 — Visualizar manutenções pendentes
+
+  Cenário: HU-027.1 — Exibir atraso mesmo com média excelente
+    Dado que A tem nove preventivas em dia e uma atrasada; B tem outra atrasada
+    Quando Helena consulta o painel de A
+    Então vê 90 pontos, Excelente, e a lista contém exatamente a atrasada de A
+
+  Cenário: HU-027.2 — Listar pendências conhecidas sem índice
+    Dado que A tem uma preventiva atrasada por data, outra próxima por data e uma por quilometragem sem leitura atual
+    Quando Marina consulta o painel
+    Então o índice indica Dados insuficientes e a lista mostra as duas pendências com situação conhecida
+
+  Cenário: HU-027.3 — Mostrar lista vazia sem incluir histórico encerrado
+    Dado que A tem uma preventiva em dia, uma concluída e uma cancelada
+    Quando Helena consulta as pendências de A
+    Então a lista tem zero preventivas próximas ou atrasadas
+```
+
+#### **Especificação de Interface para a Funcionalidade (Wireframe):**
+
+**Dashboard** — HU-024, HU-025, HU-026, HU-027
+
+![Wireframe — Dashboard](./img/wireframe-fn06-dashboard.png)
+
+**Dashboard · dados insuficientes** — HU-024, HU-025, HU-026, HU-027
+
+![Wireframe — Dashboard · dados insuficientes](./img/wireframe-fn06-dados-insuficientes.png)
+
+**Dashboard · mobile** — HU-024, HU-025, HU-026, HU-027
+
+![Wireframe — Dashboard em 360 px](./img/wireframe-mobile-dashboard.png)
