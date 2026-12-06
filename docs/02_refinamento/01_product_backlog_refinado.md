@@ -351,10 +351,10 @@ Funcionalidade: HU-006 — Consultar veículos cadastrados
 # language: pt
 Funcionalidade: HU-007 — Atualizar dados e quilometragem do veículo
 
-  Cenário: HU-007.1 — Alterar dados cadastrais sem deslocamento
-    Dado que o carro A de Helena tem dados cadastrais preenchidos e leitura de 800 km
-    Quando ela altera um dado cadastral editável de A sem informar nova leitura
-    Então a consulta de A mostra o valor informado e mantém 800 km
+  Cenário: HU-007.1 — Corrigir o modelo sem alterar o hodômetro
+    Dado que o carro de Helena está cadastrado como Fiesta SE e tem uma única leitura de 50.000 km
+    Quando Helena corrige o modelo para Fiesta Titanium sem registrar uma leitura
+    Então o cadastro apresenta Fiesta Titanium e o histórico conserva apenas a leitura original de 50.000 km
 
   Esquema do Cenário: HU-007.2 — Inserir leitura entre duas leituras conhecidas
     Dado que A possui 100 km às 10h e 200 km às 12h do mesmo dia
@@ -399,10 +399,10 @@ Funcionalidade: HU-007 — Atualizar dados e quilometragem do veículo
 Funcionalidade: HU-008 — Excluir veículo
 
   Cenário: HU-008.1 — Confirmar remoção integral
-    Dado que A possui somente uma despesa direta de R$ 40 e B possui uma de R$ 20
-    Quando Helena solicita excluir A
-    Então a confirmação identifica A, uma despesa afetada e a irreversibilidade
-    E ao confirmar, A e sua despesa deixam de estar disponíveis e B conserva R$ 20
+    Dado que Helena possui A com apenas uma despesa de R$ 40 e B com uma despesa de R$ 20
+    E a prévia de exclusão identifica A, informa uma despesa afetada e avisa que a remoção é irreversível
+    Quando Helena confirma explicitamente a exclusão de A
+    Então A e sua despesa são removidos definitivamente e B conserva sua despesa de R$ 20
 
   Cenário: HU-008.2 — Cancelar a remoção
     Dado que A possui um serviço pago de R$ 80 e a confirmação de exclusão está aberta
@@ -904,10 +904,16 @@ Funcionalidade: HU-018 — Calcular custo por quilômetro
 # language: pt
 Funcionalidade: HU-019 — Registrar e consultar manutenções realizadas
 
-  Cenário: HU-019.1 — Registrar serviços e consultar o histórico completo
-    Dado que A tem um serviço anterior sem custo, total zero e uma preventiva ativa de troca de óleo
-    Quando Marina registra em A a troca de óleo por R$ 80 com data, hora, leitura válida e vínculo com essa preventiva
-    Então a preventiva fica concluída e, em outro acesso, o histórico de A mostra os dois serviços e apenas um pagamento de R$ 80
+  Esquema do Cenário: HU-019.1 — Registrar serviço e consultar o histórico completo
+    Dado que A possui uma inspeção anterior sem custo, um pedágio de R$ 20 e uma preventiva ativa de troca de óleo
+    Quando Marina registra em A a troca de óleo com <pagamento>, data, hora, leitura válida e vínculo com a preventiva correspondente
+    Então a preventiva fica concluída e, em outro acesso, o histórico de A apresenta a inspeção e a troca de óleo
+    E o histórico financeiro contém <lancamentos> e o total passa a <total>
+
+    Exemplos:
+      | pagamento | lancamentos | total |
+      | valor de R$ 80 | o pedágio e um único pagamento de R$ 80 | R$ 100 |
+      | campo de valor pago em branco | apenas o pedágio original | R$ 20 |
 
   Cenário: HU-019.2 — Consultar um histórico sem serviços
     Dado que A tem uma preventiva programada e nenhum serviço realizado
@@ -1110,10 +1116,19 @@ Funcionalidade: HU-023 — Identificar situação de vencimento das manutençõe
       | −1 | 501 | atrasada |
       | 30 | −1 | atrasada |
 
-  Cenário: HU-023.4 — Reconhecer falta de leitura
-    Dado que P tem apenas vencimento por quilometragem e o carro não tem leitura registrada
-    Quando Helena consulta P
-    Então o sistema indica que falta a quilometragem atual para determinar a situação
+  Esquema do Cenário: HU-023.4 — Classificar preventiva com leitura indisponível
+    Dado que P e Q são as únicas preventivas ativas do veículo e Q está atrasada por data
+    E P possui limite de 10.000 km, sem leitura atual, e <prazo>
+    Quando Helena consulta as situações e o painel
+    Então P apresenta <situacao> e o índice apresenta <indice>
+    E a lista de pendências conhecidas contém <lista>
+
+    Exemplos:
+      | prazo | situacao | indice | lista |
+      | vencimento ontem | atrasada | 0 pontos | P e Q |
+      | vencimento hoje | Dados insuficientes | Dados insuficientes | somente Q |
+      | vencimento em 31 dias | Dados insuficientes | Dados insuficientes | somente Q |
+      | nenhum critério por data | Dados insuficientes | Dados insuficientes | somente Q |
 ```
 
 #### **Especificação de Interface para a Funcionalidade (Wireframe):**
@@ -1181,7 +1196,7 @@ Funcionalidade: HU-024 — Visualizar resumo financeiro
 
 **Descrição (Padrão Connextra):** Como um motorista de aplicativo, eu quero ver no painel o consumo e o custo por quilômetro com intervalo, unidade e disponibilidade de cada medida, para que eu possa interpretar os valores mesmo quando apenas um deles estiver disponível.
 
-**Dependências:** Depende de: HU-017,HU-018.
+**Dependências:** Depende de: HU-017, HU-018.
 
 **Estimativa (Planning Poker):** 3 pontos
 
@@ -1262,15 +1277,17 @@ Funcionalidade: HU-026 — Visualizar índice de manutenção veicular
     Quando Marina consulta a média
     Então o valor de 69,5 é arredondado para 70 pontos e classificado como Bom
 
-  Esquema do Cenário: HU-026.4 — Explicar indisponibilidade sem média parcial
-    Dado que o veículo apresenta <base>
-    Quando Marina solicita o índice
-    Então o painel mostra Dados insuficientes, sem pontuação, com o motivo <motivo>
+  Esquema do Cenário: HU-026.4 — Explicar a indisponibilidade sem média parcial
+    Dado que o veículo tem <base>
+    Quando Marina consulta o índice
+    Então o painel apresenta “Dados insuficientes”, sem pontuação nem média parcial, e informa <motivo>
+    E a lista de pendências conhecidas exibe <pendencias>
 
     Exemplos:
-      | base | motivo |
-      | somente preventivas concluídas ou canceladas | ausência de preventivas ativas |
-      | uma preventiva em dia e outra ativa por quilometragem sem leitura atual | falta de quilometragem atual para a segunda preventiva |
+      | base | motivo | pendencias |
+      | somente preventivas concluídas ou canceladas | ausência de preventivas ativas | nenhuma |
+      | Freios atrasada por data e Óleo com limite em km sem leitura | falta a quilometragem atual para Óleo | Freios |
+      | Filtros próxima por data, Óleo e Correia com limites em km sem leitura | falta a quilometragem atual para Óleo e Correia | Filtros |
 ```
 
 #### HU-027 — Visualizar manutenções pendentes
@@ -1317,6 +1334,91 @@ Funcionalidade: HU-027 — Visualizar manutenções pendentes
 
 ![Wireframe — Dashboard · dados insuficientes](./img/wireframe-fn06-dados-insuficientes.png)
 
+Na prancha de indisponibilidade, o painel identifica a preventiva e o dado ausente. Se houver várias preventivas indeterminadas, deve identificar todas. Um atraso já constatado por data continua visível mesmo sem leitura de quilometragem.
+
 **Dashboard · mobile** — HU-024, HU-025, HU-026, HU-027
 
 ![Wireframe — Dashboard em 360 px](./img/wireframe-mobile-dashboard.png)
+
+## 3. Validação das Histórias de Usuário — INVEST
+
+A avaliação considera o valor para as personas da descoberta, os requisitos, as dependências descritas na seção 2.3, os cenários e as pranchas aprovadas. Os perfis representam hipóteses de público-alvo. Os estados de sucesso, erro e ausência de dados apresentados na mesma prancha são alternativas de uso.
+
+**Critérios de julgamento.** Independente (I) avalia se a responsabilidade pode ser desenvolvida e verificada com dados preparados ou resultados fornecidos por outra funcionalidade. Negociável (N) preserva liberdade de implementação dentro das regras aprovadas. Valiosa (V) exige benefício identificável para o titular. Estimável (E) considera limites do escopo, integrações e incerteza. Pequena (S) considera a referência de dois a três dias do template, sem converter pontos em dias. Testável (T) exige condições, ações e resultados observáveis.
+
+“Atende” indica evidência documental suficiente. “Atende com ressalvas” identifica uma questão específica de cobertura, dependência ou esforço. “Não atende” indica ausência de evidência suficiente para sustentar o princípio. O parecer individual acompanha o princípio com maior restrição. A autenticação prévia é uma condição transversal das operações protegidas. A disposição visual das telas e as escolhas técnicas permanecem negociáveis.
+
+| História | I | N | V | E | S | T | Parecer | Justificativa |
+|---|---|---|---|---|---|---|---|---|
+| HU-001 — Cadastrar conta | Atende | Atende | Atende | Atende | Atende | Atende | Atende | A criação de uma conta entrega acesso individual. O exemplo de oito caracteres e as recusas por duplicidade e confirmação divergente delimitam o cadastro. |
+| HU-002 — Autenticar usuário | Atende | Atende | Atende | Atende | Atende | Atende | Atende | Uma conta preparada basta para conferir credenciais válidas, inválidas e o isolamento do histórico. A escolha de tecnologia de autenticação permanece aberta. |
+| HU-003 — Recuperar senha | Atende | Atende | Atende | Atende com ressalvas | Atende | Atende | Atende com ressalvas | A recuperação tem resultado verificável aos 29 e 30 minutos e após reutilização. Confirmar se envio de e-mail e controle do relógio no ambiente de validação cabem nos cinco pontos. |
+| HU-004 — Encerrar sessão | Atende | Atende | Atende | Atende | Atende | Atende | Atende | Marina pode sair de um navegador compartilhado. Uma sessão preparada permite distinguir encerramento efetivo, recusa de consulta posterior e novo login. |
+| HU-005 — Cadastrar veículo | Atende | Atende | Atende | Atende | Atende | Atende | Atende | O cadastro identifica o carro de Helena. Campos obrigatórios, placa opcional, leitura zero e instante informado ou assumido tornam a entrega delimitada. |
+| HU-006 — Consultar veículos cadastrados | Atende | Atende | Atende | Atende | Atende | Atende | Atende | A lista vazia pode ser verificada isoladamente. Dois carros de Helena e um de Rafael permitem conferir seleção, troca de histórico e titularidade. |
+| HU-007 — Atualizar dados e quilometragem do veículo | Atende | Atende | Atende | Atende | Atende com ressalvas | Atende | Atende com ressalvas | O modelo anterior e o corrigido são explícitos, e a leitura de 50.000 km permanece única. Confirmar o tamanho das entregas cadastral e cronológica agrupadas. |
+| HU-008 — Excluir veículo | Atende | Atende | Atende | Atende com ressalvas | Atende com ressalvas | Atende | Atende com ressalvas | A remoção do carro é uma decisão única para Helena, mas exige consistência de todos os históricos. Há exemplos de confirmação, cancelamento, acesso alheio e falha. Estimar a verificação de remoção parcial com a equipe. |
+| HU-009 — Registrar despesa direta | Atende | Atende | Atende | Atende | Atende | Atende | Atende | Marina atribui um pagamento ao carro certo. O acréscimo de R$ 30, a recusa de valores não positivos e as categorias reservadas distinguem este fluxo dos gastos derivados. |
+| HU-010 — Consultar histórico de despesas | Atende | Atende | Atende | Atende | Atende | Atende | Atende | Rafael confere a origem dos três pagamentos. Um conjunto preparado de gastos diretos, combustível e oficina permite construir e validar a consulta sem exigir as três telas de cadastro prontas. |
+| HU-011 — Editar despesa direta | Atende | Atende | Atende | Atende | Atende | Atende | Atende | A correção conserva a identidade de uma despesa direta. O total de R$ 50 passa a R$ 55 e há resultados definidos para correção inválida ou na origem errada. |
+| HU-012 — Excluir despesa direta | Atende | Atende | Atende | Atende | Atende | Atende | Atende | A exclusão de um pedágio tem efeito observável no saldo. Os casos de gasto derivado e titular alheio delimitam quem pode remover o lançamento e por qual fluxo. |
+| HU-013 — Consolidar e filtrar despesas | Atende | Atende | Atende | Atende | Atende | Atende | Atende | A consolidação responde à pergunta de Marina sobre gastos por categoria. Dados com meses e categorias diferentes permitem conferir filtros separados e combinados sem depender do painel. |
+| HU-014 — Registrar abastecimento | Atende | Atende | Atende | Atende com ressalvas | Atende com ressalvas | Atende | Atende com ressalvas | Uma parada de Rafael gera registro de combustível e um único desembolso. Os nove casos cobrem preenchimento, cronologia e falha; confirmar se três pontos comportam a integração das duas origens de consulta. |
+| HU-015 — Consultar histórico de abastecimentos | Atende | Atende | Atende | Atende | Atende | Atende | Atende | Rafael localiza a parada pela ordem de data. Dois registros fora da ordem de inserção bastam para diferenciar ordenação cronológica de ordem de cadastro. |
+| HU-016 — Corrigir ou excluir abastecimento | Atende com ressalvas | Atende | Atende | Atende com ressalvas | Atende com ressalvas | Atende | Atende com ressalvas | Edição e exclusão do abastecimento são verificáveis separadamente. Ambas afetam dinheiro, leituras e indicadores; os cinco pontos dependem de combinar previamente como observar a recomposição desses resultados. |
+| HU-017 — Calcular consumo médio de combustível | Atende | Atende | Atende | Atende | Atende | Atende | Atende | O consumo atende à comparação de Rafael. Dois tanques cheios e um parcial formam um intervalo com resposta numérica conhecida. A falta de confirmação ou de volume impede a medida. |
+| HU-018 — Calcular custo por quilômetro | Atende com ressalvas | Atende | Atende | Atende | Atende | Atende | Atende com ressalvas | O custo atende a uma pergunta distinta do consumo. Exige alinhar o total de despesas às leituras dos mesmos instantes. Preparar as duas fontes em conjunto para preservar as fronteiras do intervalo. |
+| HU-019 — Registrar e consultar manutenções realizadas | Atende | Atende | Atende | Atende | Atende com ressalvas | Atende | Atende com ressalvas | O registro de serviço pago ou sem desembolso é verificável no histórico completo, no vínculo e no total financeiro. Confirmar o tamanho conjunto de registro e consulta. |
+| HU-020 — Editar manutenção realizada | Atende | Atende | Atende | Atende com ressalvas | Atende com ressalvas | Atende | Atende com ressalvas | Editar valor conserva o mesmo lançamento; invalidar o vínculo pode alterar a preventiva. Os estados com zero ou outro serviço válido são verificáveis, mas a conciliação em caso de falha pesa no prazo. |
+| HU-021 — Excluir manutenção realizada | Atende | Atende | Atende | Atende com ressalvas | Atende com ressalvas | Atende | Atende com ressalvas | Excluir o último vínculo pode reabrir a preventiva e alterar índice, pagamento e leitura. Os quatro cenários delimitam os efeitos e a preservação em falha; confirmar o esforço integrado antes do compromisso de iteração. |
+| HU-022 — Programar manutenção preventiva | Atende | Atende | Atende | Atende | Atende | Atende | Atende | Marina programa data, quilometragem ou ambas. Os exemplos distinguem uma programação sem gasto de um serviço pago e cobrem ausência de critério e veículo alheio. |
+| HU-023 — Identificar situação de vencimento das manutenções | Atende com ressalvas | Atende | Atende | Atende | Atende | Atende | Atende com ressalvas | Os saldos e casos mistos têm resultado definido, inclusive com leitura ausente. Permanece a dependência de combinar os prazos com as leituras de origem. |
+| HU-024 — Visualizar resumo financeiro | Atende | Atende | Atende | Atende | Atende | Atende | Atende | O painel de Marina reaproveita o total do veículo e período. A comparação com o histórico após correção ou exclusão verifica a apresentação sem duplicar o cálculo. |
+| HU-025 — Visualizar indicadores de utilização do veículo | Atende | Atende | Atende | Atende | Atende | Atende | Atende | Rafael precisa ler km/L e R$/km com intervalo e disponibilidade próprios. Valores preparados nas duas fontes permitem verificar a apresentação mesmo com apenas uma medida disponível. |
+| HU-026 — Visualizar índice de manutenção veicular | Atende | Atende | Atende | Atende com ressalvas | Atende com ressalvas | Atende | Atende com ressalvas | As faixas, o arredondamento e a identificação de todas as preventivas indeterminadas têm exemplos verificáveis. Confirmar o esforço de integrar a classificação, os motivos e a lista de pendências. |
+| HU-027 — Visualizar manutenções pendentes | Atende | Atende | Atende | Atende | Atende | Atende | Atende | Helena precisa ver uma revisão atrasada mesmo com índice 90 ou indisponível. A lista depende da classificação individual e pode ser exercitada sem uma pontuação calculada. |
+
+**Conclusão documental.** 16 histórias atendem aos seis princípios, 11 atendem com ressalvas e nenhuma recebeu “Não atende”. Mantêm-se as 27 histórias e os 101 pontos preliminares. A equipe deverá confrontar o tamanho das operações integradas com sua capacidade e discutir as ressalvas de independência, estimabilidade e tamanho antes de consensuar os pontos.
+
+| Princípio | Atende | Atende com ressalvas | Não atende |
+|---|---:|---:|---:|
+| Independência | 24 | 3 | 0 |
+| Negociabilidade | 27 | 0 | 0 |
+| Valor | 27 | 0 | 0 |
+| Estimabilidade | 20 | 7 | 0 |
+| Tamanho | 19 | 8 | 0 |
+| Testabilidade | 27 | 0 | 0 |
+
+### 3.1 Planning Poker — validação coletiva pendente
+
+Cada integrante registrará seu voto antes da discussão do consenso. As estimativas individuais e consensuais permanecem em aberto.
+
+| História | Estimativa preliminar | Enrico Machado | João Caramori | Murilo Samogin | Estimativa consensual | Observações |
+|---|---:|---|---|---|---|---|
+| HU-001 | 3 | | | | | |
+| HU-002 | 3 | | | | | |
+| HU-003 | 5 | | | | | |
+| HU-004 | 2 | | | | | |
+| HU-005 | 3 | | | | | |
+| HU-006 | 2 | | | | | |
+| HU-007 | 5 | | | | | |
+| HU-008 | 5 | | | | | |
+| HU-009 | 3 | | | | | |
+| HU-010 | 3 | | | | | |
+| HU-011 | 3 | | | | | |
+| HU-012 | 2 | | | | | |
+| HU-013 | 5 | | | | | |
+| HU-014 | 3 | | | | | |
+| HU-015 | 2 | | | | | |
+| HU-016 | 5 | | | | | |
+| HU-017 | 5 | | | | | |
+| HU-018 | 5 | | | | | |
+| HU-019 | 5 | | | | | |
+| HU-020 | 5 | | | | | |
+| HU-021 | 5 | | | | | |
+| HU-022 | 3 | | | | | |
+| HU-023 | 5 | | | | | |
+| HU-024 | 3 | | | | | |
+| HU-025 | 3 | | | | | |
+| HU-026 | 5 | | | | | |
+| HU-027 | 3 | | | | | |
