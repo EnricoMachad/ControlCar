@@ -30,7 +30,7 @@ As histórias estão agrupadas por funcionalidade. As de acesso usam o papel cor
 
 ### 2.2. Tabela Consolidada
 
-A prioridade refere-se à história. As estimativas são propostas preliminares em pontos relativos da escala de Planning Poker (1, 2, 3, 5, 8 e 13), sujeitas à validação pela equipe.
+A prioridade refere-se à história. As estimativas são propostas preliminares em pontos relativos da escala de Planning Poker (1, 2, 3, 5, 8 e 13), sujeitas à validação pela equipe. A tabela e as fichas usam a base de 101 pontos até a confirmação coletiva da proposta de 106 pontos registrada na seção 3.1.
 
 | ID | Funcionalidade | História de Usuário (Connextra) | Prioridade | Estimativa | Status |
 |---|---|---|---|---|---|
@@ -1363,9 +1363,9 @@ A avaliação considera o valor para as personas da descoberta, os requisitos, a
 | HU-011 — Editar despesa direta | Atende | Atende | Atende | Atende | Atende | Atende | Atende | A correção conserva a identidade de uma despesa direta. O total de R$ 50 passa a R$ 55 e há resultados definidos para correção inválida ou na origem errada. |
 | HU-012 — Excluir despesa direta | Atende | Atende | Atende | Atende | Atende | Atende | Atende | A exclusão de um pedágio tem efeito observável no saldo. Os casos de gasto derivado e titular alheio delimitam quem pode remover o lançamento e por qual fluxo. |
 | HU-013 — Consolidar e filtrar despesas | Atende | Atende | Atende | Atende | Atende | Atende | Atende | A consolidação responde à pergunta de Marina sobre gastos por categoria. Dados com meses e categorias diferentes permitem conferir filtros separados e combinados sem depender do painel. |
-| HU-014 — Registrar abastecimento | Atende | Atende | Atende | Atende com ressalvas | Atende com ressalvas | Atende | Atende com ressalvas | Uma parada de Rafael gera registro de combustível e um único desembolso. Os nove casos cobrem preenchimento, cronologia e falha; confirmar se três pontos comportam a integração das duas origens de consulta. |
+| HU-014 — Registrar abastecimento | Atende | Atende | Atende | Atende com ressalvas | Atende com ressalvas | Atende | Atende com ressalvas | A proposta de 5 pontos contempla a validação cronológica da leitura, o lançamento financeiro único e a preservação dos dois históricos em caso de falha. A equipe ainda deve avaliar o esforço integrado. |
 | HU-015 — Consultar histórico de abastecimentos | Atende | Atende | Atende | Atende | Atende | Atende | Atende | Rafael localiza a parada pela ordem de data. Dois registros fora da ordem de inserção bastam para diferenciar ordenação cronológica de ordem de cadastro. |
-| HU-016 — Corrigir ou excluir abastecimento | Atende com ressalvas | Atende | Atende | Atende com ressalvas | Atende com ressalvas | Atende | Atende com ressalvas | Edição e exclusão do abastecimento são verificáveis separadamente. Ambas afetam dinheiro, leituras e indicadores; os cinco pontos dependem de combinar previamente como observar a recomposição desses resultados. |
+| HU-016 — Corrigir ou excluir abastecimento | Atende com ressalvas | Atende | Atende | Atende com ressalvas | Atende com ressalvas | Atende | Atende com ressalvas | A proposta de 8 pontos reflete os efeitos da edição e da exclusão no pagamento, nas leituras e nos indicadores. Cada operação admite verificação própria. A equipe deve avaliar se ambas cabem na janela de dois a três dias do template. |
 | HU-017 — Calcular consumo médio de combustível | Atende | Atende | Atende | Atende | Atende | Atende | Atende | O consumo atende à comparação de Rafael. Dois tanques cheios e um parcial formam um intervalo com resposta numérica conhecida. A falta de confirmação ou de volume impede a medida. |
 | HU-018 — Calcular custo por quilômetro | Atende com ressalvas | Atende | Atende | Atende | Atende | Atende | Atende com ressalvas | O custo atende a uma pergunta distinta do consumo. Exige alinhar o total de despesas às leituras dos mesmos instantes. Preparar as duas fontes em conjunto para preservar as fronteiras do intervalo. |
 | HU-019 — Registrar e consultar manutenções realizadas | Atende | Atende | Atende | Atende | Atende com ressalvas | Atende | Atende com ressalvas | O registro de serviço pago ou sem desembolso é verificável no histórico completo, no vínculo e no total financeiro. Confirmar o tamanho conjunto de registro e consulta. |
@@ -1378,7 +1378,7 @@ A avaliação considera o valor para as personas da descoberta, os requisitos, a
 | HU-026 — Visualizar índice de manutenção veicular | Atende | Atende | Atende | Atende com ressalvas | Atende com ressalvas | Atende | Atende com ressalvas | As faixas, o arredondamento e a identificação de todas as preventivas indeterminadas têm exemplos verificáveis. Confirmar o esforço de integrar a classificação, os motivos e a lista de pendências. |
 | HU-027 — Visualizar manutenções pendentes | Atende | Atende | Atende | Atende | Atende | Atende | Atende | Helena precisa ver uma revisão atrasada mesmo com índice 90 ou indisponível. A lista depende da classificação individual e pode ser exercitada sem uma pontuação calculada. |
 
-**Conclusão documental.** 16 histórias atendem aos seis princípios, 11 atendem com ressalvas e nenhuma recebeu “Não atende”. Mantêm-se as 27 histórias e os 101 pontos preliminares. A equipe deverá confrontar o tamanho das operações integradas com sua capacidade e discutir as ressalvas de independência, estimabilidade e tamanho antes de consensuar os pontos.
+**Conclusão documental.** 16 histórias atendem aos seis princípios, 11 atendem com ressalvas e nenhuma recebeu “Não atende”. As 27 histórias somam 106 pontos na proposta técnica revisada, ante 101 na base anterior. A equipe deverá confrontar o tamanho das operações integradas com sua capacidade e discutir as ressalvas de independência, estimabilidade e tamanho antes de consensuar os pontos.
 
 | Princípio | Atende | Atende com ressalvas | Não atende |
 |---|---:|---:|---:|
@@ -1391,34 +1391,50 @@ A avaliação considera o valor para as personas da descoberta, os requisitos, a
 
 ### 3.1 Planning Poker — validação coletiva pendente
 
-Cada integrante registrará seu voto antes da discussão do consenso. As estimativas individuais e consensuais permanecem em aberto.
+A revisão técnica propõe 106 pontos para as 27 histórias. Os cinco pontos adicionais concentram-se em FN-04.
 
-| História | Estimativa preliminar | Enrico Machado | João Caramori | Murilo Samogin | Estimativa consensual | Observações |
-|---|---:|---|---|---|---|---|
-| HU-001 | 3 | | | | | |
-| HU-002 | 3 | | | | | |
-| HU-003 | 5 | | | | | |
-| HU-004 | 2 | | | | | |
-| HU-005 | 3 | | | | | |
-| HU-006 | 2 | | | | | |
-| HU-007 | 5 | | | | | |
-| HU-008 | 5 | | | | | |
-| HU-009 | 3 | | | | | |
-| HU-010 | 3 | | | | | |
-| HU-011 | 3 | | | | | |
-| HU-012 | 2 | | | | | |
-| HU-013 | 5 | | | | | |
-| HU-014 | 3 | | | | | |
-| HU-015 | 2 | | | | | |
-| HU-016 | 5 | | | | | |
-| HU-017 | 5 | | | | | |
-| HU-018 | 5 | | | | | |
-| HU-019 | 5 | | | | | |
-| HU-020 | 5 | | | | | |
-| HU-021 | 5 | | | | | |
-| HU-022 | 3 | | | | | |
-| HU-023 | 5 | | | | | |
-| HU-024 | 3 | | | | | |
-| HU-025 | 3 | | | | | |
-| HU-026 | 5 | | | | | |
-| HU-027 | 3 | | | | | |
+| Funcionalidade | Base anterior | Proposta revisada |
+|---|---:|---:|
+| FN-01 — Cadastro e autenticação | 13 | 13 |
+| FN-02 — Gerenciamento de veículos | 15 | 15 |
+| FN-03 — Controle de despesas | 16 | 16 |
+| FN-04 — Controle de abastecimentos | 20 | 25 |
+| FN-05 — Controle de manutenções | 23 | 23 |
+| FN-06 — Dashboard e índice de manutenção | 14 | 14 |
+| **Total** | **101** | **106** |
+
+**HU-014 — de 3 para 5 pontos.** Registrar um abastecimento exige validar a leitura na sequência cronológica do veículo e registrar o pagamento uma única vez. Uma falha precisa preservar a consistência entre o histórico e o total financeiro.
+
+**HU-016 — de 5 para 8 pontos.** Tanto a edição quanto a exclusão exigem reconciliar o pagamento, preservar a sequência do hodômetro e reavaliar os indicadores do intervalo. FN-04 já possui cinco histórias. A proposta mantém a HU-016 e separa o trabalho em duas tarefas verificáveis: corrigir o registro e atualizar sua contribuição financeira; excluir o registro e retirar essa contribuição. Cada tarefa inclui conferir as leituras e os indicadores afetados. Criar uma sexta história excederia o limite do professor. Se a equipe considerar indispensável separar as entregas, deverá deliberar sobre uma redistribuição dentro de FN-04.
+
+Cada integrante registrará seu voto antes da discussão do consenso. Após a confirmação real, a equipe registrará os pontos consensuais e atualizará a tabela consolidada, as fichas individuais e os totais conforme o resultado.
+
+| História | Base anterior | Proposta revisada | Enrico Machado | João Caramori | Murilo Samogin | Estimativa consensual | Observações |
+|---|---:|---:|---|---|---|---|---|
+| HU-001 | 3 | 3 | | | | | |
+| HU-002 | 3 | 3 | | | | | |
+| HU-003 | 5 | 5 | | | | | |
+| HU-004 | 2 | 2 | | | | | |
+| HU-005 | 3 | 3 | | | | | |
+| HU-006 | 2 | 2 | | | | | |
+| HU-007 | 5 | 5 | | | | | |
+| HU-008 | 5 | 5 | | | | | |
+| HU-009 | 3 | 3 | | | | | |
+| HU-010 | 3 | 3 | | | | | |
+| HU-011 | 3 | 3 | | | | | |
+| HU-012 | 2 | 2 | | | | | |
+| HU-013 | 5 | 5 | | | | | |
+| HU-014 | 3 | 5 | | | | | |
+| HU-015 | 2 | 2 | | | | | |
+| HU-016 | 5 | 8 | | | | | |
+| HU-017 | 5 | 5 | | | | | |
+| HU-018 | 5 | 5 | | | | | |
+| HU-019 | 5 | 5 | | | | | |
+| HU-020 | 5 | 5 | | | | | |
+| HU-021 | 5 | 5 | | | | | |
+| HU-022 | 3 | 3 | | | | | |
+| HU-023 | 5 | 5 | | | | | |
+| HU-024 | 3 | 3 | | | | | |
+| HU-025 | 3 | 3 | | | | | |
+| HU-026 | 5 | 5 | | | | | |
+| HU-027 | 3 | 3 | | | | | |
